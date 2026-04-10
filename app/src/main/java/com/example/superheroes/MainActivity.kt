@@ -5,7 +5,7 @@
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     https://www.apache.org/licenses/LICENSE-2.0
+ * https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -19,7 +19,11 @@ package com.example.superheroes
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column // Importante para organizar elementos verticalmente
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth // Importante para el tamaño del botón
+import androidx.compose.foundation.layout.padding // Importante para los márgenes
+import androidx.compose.material3.Button // Importante para usar el botón
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -27,10 +31,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue // Importante para el estado
+import androidx.compose.runtime.mutableStateOf // Importante para el estado
+import androidx.compose.runtime.remember // Importante para el estado
+import androidx.compose.runtime.setValue // Importante para el estado
 import androidx.compose.ui.Modifier
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp // Importante para usar medidas en dp
 import com.example.superheroes.model.HeroesRepository
 import com.example.superheroes.ui.theme.SuperheroesTheme
 
@@ -56,18 +65,32 @@ class MainActivity : ComponentActivity() {
      */
     @Composable
     fun SuperheroesApp() {
+        var isReversed by remember { mutableStateOf(false) }
+
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 TopAppBar()
             }
-        ) {
-            /* Important: It is not a good practice to access data source directly from the UI.
-            In later units you will learn how to use ViewModel in such scenarios that takes the
-            data source as a dependency and exposes heroes.
-             */
+        ) { innerPadding ->
+
             val heroes = HeroesRepository.heroes
-            HeroesList(heroes = heroes, contentPadding = it)
+
+            val displayedHeroes = if (isReversed) heroes.reversed() else heroes
+
+            Column(modifier = Modifier.padding(innerPadding)) {
+
+                Button(
+                    onClick = { isReversed = !isReversed }, // Al hacer clic, invierte el valor de isReversed
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(if (isReversed) "Volver al orden original" else "Invertir Lista")
+                }
+
+                HeroesList(heroes = displayedHeroes)
+            }
         }
     }
 
